@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>My Daily task</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+	<link rel="stylesheet" type="text/css" href="css/style.css">
+</head>
+<body>
+	<div class="p-4 m-2 md:m-7 flex flex-col md:flex-row gap-4 ">
+	<div class=" container  rounded-lg p-4  ">  
+  <h1 class="  text-center text-gray-700   text-3xl m-5">MY Daily Task</h1>
+  
+	<div class="p-4 m-7 flex flex-col md:flex-row gap-4 ">
+  	<input  class="w-full border border-gray-300 rounded-lg px-4 py-3 
+        outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+        placeholder-gray-400" type="text" name="" id="title" placeholder="Enter your Task name" >
+  	<input type="date" name="" class="w-full border border-gray-300 rounded-lg px-4 py-3
+        outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+        text-gray-600"  id="date" placeholder="Enter Due date" >
+  	<select id="priority"  class="w-full border border-gray-300 rounded-lg px-4 py-3
+        bg-white text-gray-600 outline-none
+        focus:ring-2 focus:ring-blue-500 focus:border-blue-500" >
+		<option value="">select</option>
+      <option value="important"> Important</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+  	</select>
+	<br>
+  	<button id="addbtn"  class="bg-blue-600 hover:bg-blue-700 text-white font-semibold
+    px-6 py-3 rounded-lg shadow-md hover:shadow-lg
+    transition duration-300 ease-in-out
+    w-full md:w-auto mt-4"> + Add Task</button>
+  </div>
+</div>
+</div>
+<h1 class=" text-center text-gray-800 font-bold text-3xl m-5">Task list</h1>
+<div class="flex flex-col md:flex-row gap-3 justify-between" style="padding: 23px;">
+    <button class="p-2 m-3 border rounded-lg bg-green-600" id="alltasks">All</button>
+	<button  class="p-2 m-3 border rounded-lg bg-green-600" id="activetasks">Active</button>
+	<button class="p-2 m-3 border rounded-lg bg-green-600" id="completedtasks">Completed</button>
+
+</div>
+
+
+<ul id="tasklist" class="w-full max-w-5xl mx-auto mt-6 p-3 list-none flex flex-col gap-3"  ></ul>
+
+
+
+
+	
+    	
+    
+<script>
+	let currentFilter = "all";
+	const title=document.getElementById("title");
+	const date=document.getElementById("date");
+	const priority=document.getElementById("priority");
+	const addbtn=document.getElementById("addbtn");
+	const tasklist=document.getElementById("tasklist");
+	const completedbtn=document.getElementById("completedtasks");
+	const activebtn=document.getElementById("activetasks");
+	const allbtn=document.getElementById("alltasks");
+	allbtn.addEventListener("click",function(){
+    currentFilter ="all";
+	renderTasks();
+	});
+	activebtn.addEventListener("click" ,function(){
+     currentFilter = "active";
+	 renderTasks();
+	});
+	completedbtn.addEventListener("click",function(){
+    currentFilter = "completed";
+	renderTasks();
+	});
+	let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+	addbtn.addEventListener("click",function(){
+		if (title.value.trim() === "" || date.value === "" || priority.value === "") {
+    alert("Please enter all task details");
+    return;
+}
+       const tasktitle=title.value.trim();
+	   const taskdate=date.value;
+	   const taskpriority=priority.value;
+         console.log("button clicked");
+		
+			const task={
+				taskname:tasktitle,
+				datetask:taskdate,
+				prioritytask:taskpriority,
+				completed: false
+			}
+			tasks.push(task);
+			console.log(tasks);
+			saveTasks();
+			title.value = "";
+              date.value = "";
+               priority.value = "important";
+			   renderTasks();
+	});
+	function renderTasks() {
+  let filteredTasks = tasks.filter(function(task){
+if (currentFilter === "active") {
+	return task.completed === false;
+}
+if (currentFilter === "completed") {
+	return task.completed === true;
+}
+return true;
+  });
+
+
+    tasklist.innerHTML = "";
+
+    filteredTasks.forEach(function(task) {
+
+        const li = document.createElement("li");
+
+      li.className = `
+    w-full bg-white p-4 rounded-xl shadow-sm border border-gray-200
+    flex flex-col gap-4
+    md:flex-row md:items-center md:justify-between
+`;
+
+        const taskname = document.createElement("h3");
+        taskname.textContent = task.taskname;
+		if (task.completed) {
+    taskname.classList.add("line-through", "text-gray-400");
+}
+
+        const taskdate = document.createElement("p");
+        taskdate.textContent = "Due Date: " + task.datetask;
+
+        const taskpriority = document.createElement("span");
+        taskpriority.textContent = task.prioritytask;
+		if(task.prioritytask==="Medium"){
+			taskpriority.classList.add("bg-blue-400","p-2","rounded-lg");
+		}
+		if(task.prioritytask==="important"){
+			taskpriority.classList.add("bg-green-800","p-2","rounded-lg");
+		}
+		if(task.prioritytask==="Low"){
+			taskpriority.classList.add("bg-blue-200","p-2","rounded-lg");
+		}
+
+        const deletebtn = document.createElement("button");
+
+        deletebtn.textContent = "Delete";
+        deletebtn.className = "bg-red-500 text-white p-2 rounded-lg";
+
+        // Delete functionality
+        deletebtn.addEventListener("click", function() {
+
+            tasks = tasks.filter(function(t) {
+                return t !== task;
+            });
+
+            saveTasks();
+
+            renderTasks();
+
+        });
+		
+		const editbtn=document.createElement("button");
+		editbtn.textContent="edit";
+		editbtn.className="bg-green-500 text-white p-2 rounded-lg";
+		editbtn.disabled = task.completed;
+		editbtn.classList.add("disabled:opacity-40", "disabled:cursor-not-allowed");
+		editbtn.addEventListener("click",function(){
+        const updatedTask=prompt("Edit your task",task.taskname);
+		const updateddate=prompt("edit your task date",task.datetask);
+		
+		if(updatedTask!==null && updatedTask.trim()!=="" && updateddate!==null && updateddate.trim()!==""){
+			task.taskname=updatedTask.trim();
+			task.datetask=updateddate.trim();
+			saveTasks();
+			renderTasks();
+		}
+		});
+		 const donebtn=document.createElement("button");
+		 donebtn.textContent= task.completed ? "Completed" : "Active";
+		 donebtn.className="bg-blue-500 text-white p-2 rounded-lg";
+		 if(task.completed){
+			taskname.classList.add("line-through","text-gray-900");
+		 }
+		 donebtn.disabled = task.completed;
+		 donebtn.classList.add("disabled:opacity-40", "disabled:cursor-not-allowed");
+		 donebtn.addEventListener("click",function(){
+           task.completed = true;
+		   saveTasks();
+		   renderTasks();
+		 });
+		 const checkbox=document.createElement("input");
+		 checkbox.type="checkbox";
+		 checkbox.checked=task.completed;
+		 checkbox.disabled = task.completed;
+		 checkbox.addEventListener("change",function(){
+			task.completed=checkbox.checked;
+			saveTasks();
+			renderTasks();
+		 });
+
+        li.appendChild(checkbox);
+        li.appendChild(taskname);
+        li.appendChild(taskdate);
+        li.appendChild(taskpriority);
+        li.appendChild(deletebtn);
+		li.appendChild(editbtn);
+		li.appendChild(donebtn);
+		
+
+        tasklist.appendChild(li);
+
+    });
+
+}
+ function saveTasks(){
+localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+renderTasks();
+</script>
+   
+</body>
+</html>

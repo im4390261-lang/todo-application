@@ -1,0 +1,12 @@
+*{
+	margin: auto;
+	padding: auto;
+}
+body{
+	background-color:whitesmoke;
+.container{
+	background-color: white;
+	border-radius: 2px solid red;
+	margin: 10px;
+	
+}

@@ -1,0 +1,28 @@
+# Todo Application
+
+A simple and responsive Todo Application built using HTML, Tailwind CSS, and JavaScript.
+
+## Features
+
+- Add new tasks
+- Set task due dates
+- Set task priorities
+- View All, Active, and Completed tasks
+- Edit and Delete tasks
+- Mark tasks as completed
+- Save tasks using LocalStorage
+- Responsive design for mobile and desktop
+
+## Technologies Used
+
+- HTML5
+- Tailwind CSS
+- JavaScript
+- LocalStorage
+- Git and GitHub
+
+## How to Run
+
+1. Clone or download this repository.
+2. Open the project folder.
+3. Open `index.html` in your browser.
